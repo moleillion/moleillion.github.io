@@ -3,49 +3,389 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Moleillion – Mole-illion, the Daily AP Chemistry Game</title>
+<title>Moleillion – Mole-illion Chemistry Game</title>
 <meta name="description" content="Moleillion (Mole-illion) is a free daily AP Chemistry trivia game. Name the rarest correct answer to 7 chemistry prompts and fill the flask. New questions every day.">
 <meta name="keywords" content="Moleillion, Mole-illion, Mole illion, AP Chemistry game, chemistry trivia, daily chemistry game">
-<meta property="og:title" content="Moleillion – the Daily AP Chemistry Game">
-<meta property="og:description" content="7 chemistry prompts a day. Find the rarest correct answer.">
+<meta property="og:title" content="Moleillion – Mole-illion Chemistry Game">
+<meta property="og:description" content="A free daily AP Chemistry trivia game. Find the rarest correct answer.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://moleillion.github.io/">
+<link rel="canonical" href="https://moleillion.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 1h4v5l4 8H2l4-8z' fill='%23ffd23f' stroke='%2308161c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b3340;--ol:#08161c;--y:#ffd23f;--paper:#fffdf6;--mute:#4d6670}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background-color:var(--bg);background-image:linear-gradient(#0e3c4a 2px,transparent 2px),linear-gradient(90deg,#0e3c4a 2px,transparent 2px);background-size:32px 32px;color:#fff;font:18px/1.5 "Pixelify Sans","Courier New",monospace}
-main{max-width:640px;text-align:center}
-h1{margin:0;font-size:clamp(44px,11vw,84px);line-height:1;color:var(--y);letter-spacing:.03em;text-shadow:4px 0 0 var(--ol),-4px 0 0 var(--ol),0 4px 0 var(--ol),0 -4px 0 var(--ol),8px 8px 0 var(--ol)}
-.tag{color:#bfe6ee;margin:14px 0 26px}
-.card{background:var(--paper);color:var(--ol);border:4px solid var(--ol);box-shadow:8px 8px 0 var(--ol);padding:28px;text-align:left}
-.card h2{margin:0 0 10px;font-size:28px}
-.card p{margin:0 0 12px}
-.play{display:inline-block;margin-top:8px;padding:16px 34px;font-size:26px;font-weight:700;color:var(--ol);background:var(--y);border:4px solid var(--ol);box-shadow:5px 5px 0 var(--ol);text-decoration:none}
-.play:active{transform:translate(5px,5px);box-shadow:none}
-.play:focus-visible{outline:4px solid #ff3d8b;outline-offset:3px}
-ul{margin:0 0 14px;padding-left:22px}
-small{display:block;margin-top:22px;color:#9cc3cc}
+:root{color-scheme:dark;--bg:#0b3340;--ol:#08161c;--y:#ffd23f;--paper:#fffdf6;--ink:#08161c;--mute:#4d6670;--pink:#ff3d8b;--teal:#2ec4b6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background-color:var(--bg);background-image:linear-gradient(#0e3c4a 2px,transparent 2px),linear-gradient(90deg,#0e3c4a 2px,transparent 2px);background-size:32px 32px;color:#fff;font:18px/1.4 "Pixelify Sans","Courier New",monospace;overflow-x:clip}
+button,input{font:inherit}
+header{display:flex;align-items:center;gap:14px;max-width:1240px;margin:0 auto;padding:16px 16px 4px}
+h1{margin:0;font-size:clamp(36px,7vw,60px);font-weight:700;line-height:1;color:var(--y);letter-spacing:.03em;text-shadow:3px 0 0 var(--ol),-3px 0 0 var(--ol),0 3px 0 var(--ol),0 -3px 0 var(--ol),6px 6px 0 var(--ol)}
+.tag{font-size:16px;color:#bfe6ee;margin-top:6px}
+.mute{margin-left:auto;width:50px;height:50px;border:4px solid var(--ol);background:var(--paper);box-shadow:4px 4px 0 var(--ol);cursor:pointer;display:grid;place-items:center;flex:none}
+.wrap{max-width:1240px;margin:0 auto;padding:10px 16px 40px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.scene{position:sticky;top:12px;border:4px solid var(--ol);box-shadow:6px 6px 0 var(--ol);background:#0f4a5a}
+.scene canvas{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges}
+.readout{position:absolute;left:65%;top:3%;transform:translateX(-50%);background:var(--ol);color:var(--y);padding:4px 12px;font-weight:700;font-size:clamp(16px,2.4vw,24px);white-space:nowrap}
+.card{background:var(--paper);color:var(--ink);border:4px solid var(--ol);box-shadow:6px 6px 0 var(--ol);padding:clamp(18px,3.5vw,30px)}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600}
+.pips{display:flex;gap:5px}
+.pips i{width:16px;height:16px;border:3px solid var(--ol);background:#e6eef0}
+.pips i.on{background:var(--y)}
+.ml{margin-left:auto;background:var(--ol);color:var(--y);padding:4px 12px;font-weight:700}
+h2{margin:14px 0 10px;font-size:clamp(26px,3.6vw,36px);line-height:1.1;font-weight:700}
+p{margin:0 0 10px}
+.timer{height:20px;border:4px solid var(--ol);background:#e6eef0;margin:6px 0 16px}
+.timer div{height:100%;width:100%;background:repeating-linear-gradient(90deg,var(--teal) 0 12px,#239e93 12px 16px)}
+.timer.low div{background:repeating-linear-gradient(90deg,#ff5a4e 0 12px,#d43f35 12px 16px)}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text],input[type=search]{flex:1 1 200px;height:58px;border:4px solid var(--ol);border-radius:0;background:#fff;color:var(--ink);padding:0 16px;font-size:20px}
+input:focus{outline:4px solid var(--y);outline-offset:0}
+.btn{height:58px;padding:0 22px;border:4px solid var(--ol);border-radius:0;background:var(--y);color:var(--ink);font-weight:700;font-size:20px;cursor:pointer;box-shadow:4px 4px 0 var(--ol)}
+.btn:active{transform:translate(4px,4px);box-shadow:none}
+.btn.alt{background:#fff}
+.btn:focus-visible,.mute:focus-visible,summary:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.badge{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:14px 26px;border:4px solid var(--ol);box-shadow:6px 6px 0 var(--ol);margin:6px 0 12px;animation:pop .4s steps(4)}
+.badge b{font-size:clamp(26px,4.4vw,40px);line-height:1.05;text-align:center}
+.badge span{font-size:24px;font-weight:700}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.ans{font-size:22px;font-weight:600}
+.fix{font-size:16px;color:var(--mute)}
+.fix s,.misses s{color:#c0392b}
+.legend{display:grid;gap:8px;margin:14px 0 6px}
+.legend div{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:600}
+.sq{display:inline-block;width:20px;height:20px;border:3px solid var(--ol);flex:none}
+.legend small{display:block;font-weight:400;color:var(--mute);font-size:15px}
+.res{display:grid;gap:12px;margin:14px 0}
+.res>div{border:4px solid var(--ol);padding:12px 14px;background:#fff}
+.res .q{font-weight:700}
+.me{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:3px solid var(--ol);font-size:15px;background:#f3f6f7}
+.chip .sq{width:12px;height:12px;border-width:2px}
+.best{font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px}
+.best b{color:var(--ink)}
+.misses{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;color:#1a7f76}
+.rows{display:grid;gap:0;margin-top:6px;border:3px solid var(--ol)}
+.rows div{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border-top:2px dashed #c9d6da;font-size:16px}
+.rows div:first-child{border-top:0}
+.rows .sq{width:14px;height:14px;border-width:2px}
+.rows small{display:block;color:var(--mute);font-size:13px}
+.rows b{white-space:nowrap}
+.rows .me2{background:#fff3b0}
+.big{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1;margin:6px 0}
+.toast{min-height:22px;font-weight:600;color:#1a8f84;margin-top:10px}
+.sub{font-size:15px;color:var(--mute);margin-top:8px}
+.shake{animation:shake .3s steps(3)}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.arc{display:grid;gap:8px;margin:10px 0}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 14px;border:4px solid var(--ol);background:#fff;color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ol)}
+.arow:hover{background:#fff3b0}
+.arow b{font-size:20px}.arow em{font-style:normal;font-weight:700;color:#1a7f76}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.scene{position:relative;top:0}.scene canvas{max-height:48vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <h1>MOLEILLION</h1>
-  <p class="tag">Mole-illion · 6.022 × 10²³ answers. Find the rare one.</p>
-  <div class="card">
-    <h2>The daily AP Chemistry game</h2>
-    <p>Every day you get 7 chemistry prompts, like "Name a strong acid" or "Name a metalloid." You have 25 seconds per prompt and unlimited guesses.</p>
-    <ul>
-      <li>Common answers earn a little. Rare answers earn a lot.</li>
-      <li>The single rarest answer is the <b>One in a Mole-illion</b>, worth +100.</li>
-      <li>Chemical formulas count too (type H2O for water).</li>
-      <li>New questions every day at midnight Central Time.</li>
-    </ul>
-    <a class="play" href="https://claude.ai/artifact/WGSx4qZvSc7qyThNWLvptM">Play today's Moleillion ▶</a>
-  </div>
-  <small>Free to play. No account needed.</small>
-</main>
+<header>
+  <div><h1>MOLE-ILLION</h1><div class="tag">6.022 × 10²³ answers. Find the rare one. · <span id="dayLbl"></span></div></div>
+  <button class="mute" id="mute" aria-label="Sound on" title="Sound"></button>
+</header>
+<div class="wrap">
+  <div class="scene" aria-hidden="true"><canvas id="cv" width="176" height="200"></canvas><div class="readout" id="mlTxt">0 mL</div></div>
+  <main class="card" id="card"></main>
+</div>
+<script src="questions.js"></script>
+<script>
+{
+const P=MOLE_P,NEW=MOLE_NEW,EXTRA=MOLE_EXTRA;
+const parseP=s=>{const i=s.indexOf("|");return{q:s.slice(0,i),a:s.slice(i+1).split(";").map(e=>{const[n,p,al]=e.split(":");return[n,+p,...(al?al.split(","):[])]})}};
+const NEWP=NEW.map(parseP);
+// Day 1 = Nov 20, 2026. Days 1-25: one original prompt + 6 new ones each, never repeated. Day 26+: EXTRA sets, or a remix if none was added.
+const isRemix=d=>d>25&&!EXTRA[d-26];
+function dayPrompts(d){let list;
+  if(d<=25)list=[P[d-1],...NEWP.filter((_,i)=>i%25===d-1)];
+  else if(EXTRA[d-26])list=EXTRA[d-26].map(parseP);
+  else{const all=P.concat(NEWP),r=rng(d*7919),idx=all.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}list=idx.slice(0,ROUNDS).map(i=>all[i])}
+  const r=rng(d*31+7);for(let i=list.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  const fin=list.findIndex(p=>/most spectacular Chemistry teacher/.test(p.q));if(fin>=0)list.push(...list.splice(fin,1)); // Day 26 bonus: always the final prompt
+  return list.map(addF)}
+// Every answer also accepts its element symbol or chemical formula (e.g. Water -> h2o), unless another answer in that prompt already uses it.
+const EL="H Hydrogen He Helium Li Lithium Be Beryllium B Boron C Carbon N Nitrogen O Oxygen F Fluorine Ne Neon Na Sodium Mg Magnesium Al Aluminum Si Silicon P Phosphorus S Sulfur Cl Chlorine Ar Argon K Potassium Ca Calcium Sc Scandium Ti Titanium V Vanadium Cr Chromium Mn Manganese Fe Iron Co Cobalt Ni Nickel Cu Copper Zn Zinc Ga Gallium Ge Germanium As Arsenic Se Selenium Br Bromine Kr Krypton Rb Rubidium Sr Strontium Y Yttrium Zr Zirconium Nb Niobium Mo Molybdenum Tc Technetium Ru Ruthenium Rh Rhodium Pd Palladium Ag Silver Cd Cadmium In Indium Sn Tin Sb Antimony Te Tellurium I Iodine Xe Xenon Cs Cesium Ba Barium La Lanthanum Ce Cerium Pr Praseodymium Nd Neodymium Pm Promethium Sm Samarium Eu Europium Gd Gadolinium Tb Terbium Dy Dysprosium Ho Holmium Er Erbium Tm Thulium Yb Ytterbium Lu Lutetium Hf Hafnium Ta Tantalum W Tungsten Re Rhenium Os Osmium Ir Iridium Pt Platinum Au Gold Hg Mercury Tl Thallium Pb Lead Bi Bismuth Po Polonium At Astatine Rn Radon Fr Francium Ra Radium Ac Actinium Th Thorium Pa Protactinium U Uranium Np Neptunium Pu Plutonium Am Americium Cm Curium Bk Berkelium Cf Californium Es Einsteinium Fm Fermium Md Mendelevium No Nobelium Lr Lawrencium Rf Rutherfordium Db Dubnium Sg Seaborgium Bh Bohrium Hs Hassium Mt Meitnerium Ds Darmstadtium Rg Roentgenium Cn Copernicium Nh Nihonium Fl Flerovium Mc Moscovium Lv Livermorium Ts Tennessine Og Oganesson Al Aluminium S Sulphur Cs Caesium";
+const CF="water=h2o;carbon dioxide=co2;carbon monoxide=co;methane=ch4;ethane=c2h6;propane=c3h8;butane=c4h10;pentane=c5h12;hexane=c6h14;heptane=c7h16;octane=c8h18;nonane=c9h20;decane=c10h22;ethylene/ethene=c2h4;acetylene/ethyne=c2h2;propene/propylene=c3h6;benzene=c6h6;toluene=c7h8;ammonia=nh3;hydrogen peroxide=h2o2;ozone=o3;hydrogen/hydrogen gas=h2;nitrogen/nitrogen gas=n2;oxygen/oxygen gas=o2;fluorine=f2;chlorine=cl2;bromine=br2;iodine=i2;sodium chloride/table salt=nacl;potassium chloride=kcl;calcium chloride=cacl2;magnesium chloride=mgcl2;lithium chloride=licl;sodium hydroxide=naoh;potassium hydroxide=koh;lithium hydroxide=lioh;calcium hydroxide=caoh2;barium hydroxide=baoh2;strontium hydroxide=sroh2;magnesium hydroxide=mgoh2;aluminum hydroxide/aluminium hydroxide=aloh3;rubidium hydroxide=rboh;cesium hydroxide/caesium hydroxide=csoh;hydrochloric acid/hydrogen chloride=hcl;hydrofluoric acid/hydrogen fluoride=hf;hydrobromic acid/hydrogen bromide=hbr;hydroiodic acid/hydrogen iodide=hi;sulfuric acid=h2so4;sulfurous acid=h2so3;nitric acid=hno3;nitrous acid=hno2;phosphoric acid=h3po4;carbonic acid=h2co3;acetic acid=ch3cooh/hc2h3o2;formic acid=hcooh;perchloric acid=hclo4;chloric acid=hclo3;hypochlorous acid=hocl/hclo;chlorous acid=hclo2;hydrocyanic acid/hydrogen cyanide=hcn;hydrogen sulfide=h2s;boric acid=h3bo3;oxalic acid=h2c2o4;benzoic acid=c6h5cooh;sodium bicarbonate/baking soda=nahco3;sodium carbonate/washing soda=na2co3;calcium carbonate=caco3;calcium oxide/quicklime=cao;magnesium oxide=mgo;sodium fluoride=naf;potassium iodide=ki;potassium bromide=kbr;potassium nitrate=kno3;sodium nitrate=nano3;ammonium nitrate=nh4no3;ammonium chloride=nh4cl;silver nitrate=agno3;silver chloride=agcl;silver bromide=agbr;silver iodide=agi;barium sulfate=baso4;copper(ii) sulfate/copper sulfate=cuso4;magnesium sulfate/epsom salt=mgso4;calcium sulfate=caso4;sodium sulfate=na2so4;iron(iii) oxide=fe2o3;aluminum oxide/aluminium oxide=al2o3;silicon dioxide/silica=sio2;sulfur dioxide=so2;sulfur trioxide=so3;nitrogen dioxide=no2;nitric oxide/nitrogen monoxide=no;nitrous oxide=n2o;sulfur hexafluoride=sf6;carbon tetrachloride=ccl4;chloroform=chcl3;dichloromethane=ch2cl2;methanol=ch3oh;ethanol=c2h5oh/ch3ch2oh;glucose=c6h12o6;sucrose=c12h22o11;urea=conh22;acetone=ch3coch3/c3h6o;formaldehyde=ch2o;boron trifluoride=bf3;boron trichloride=bcl3;phosphorus pentachloride=pcl5;phosphorus trichloride=pcl3;xenon tetrafluoride=xef4;xenon difluoride=xef2;xenon hexafluoride=xef6;beryllium chloride=becl2;hydrazine=n2h4;potassium permanganate=kmno4;potassium dichromate=k2cr2o7;sodium hypochlorite=naclo/naocl;calcium fluoride=caf2;lithium fluoride=lif;zinc sulfide=zns;sodium thiosulfate=na2s2o3;silane=sih4;phosphine=ph3;arsine=ash3;borane=bh3;diborane=b2h6;lithium hydride=lih;carbon disulfide=cs2;sulfur tetrafluoride=sf4;chlorine trifluoride=clf3;aluminum chloride/aluminium chloride=alcl3;iron(iii) chloride/ferric chloride=fecl3;zinc chloride=zncl2;titanium dioxide=tio2;manganese dioxide=mno2;methylamine=ch3nh2;isopropyl alcohol/isopropanol=c3h7oh;ethylene glycol=c2h4oh2;glycerol=c3h5oh3;hydroxide=oh;ammonium=nh4;hydronium=h3o;sulfate=so4;sulfite=so3;nitrate=no3;nitrite=no2;phosphate=po4;carbonate=co3;bicarbonate/hydrogen carbonate=hco3;acetate=ch3coo/c2h3o2;permanganate=mno4;chromate=cro4;dichromate=cr2o7;cyanide=cn;perchlorate=clo4;chlorate=clo3;chlorite=clo2;hypochlorite=clo/ocl;thiosulfate=s2o3;oxalate=c2o4;cyanate=ocn;thiocyanate=scn;azide=n3";
+let FMAP=null;
+function fmap(){if(FMAP)return FMAP;FMAP=new Map();const put=(n,f)=>{const k=norm(n);if(!k)return;if(!FMAP.has(k))FMAP.set(k,[]);const l=FMAP.get(k);if(!l.includes(f))l.push(f)};
+  const e=EL.split(" ");for(let i=0;i<e.length;i+=2)put(e[i+1],e[i].toLowerCase());
+  CF.split(";").forEach(x=>{const[ns,fs]=x.split("=");ns.split("/").forEach(n=>fs.split("/").forEach(f=>put(n,f)))});return FMAP}
+function addF(pr){if(pr._f)return pr;pr._f=1;if(/common \(non-systematic\) name/i.test(pr.q))return pr;const F=fmap(),used=new Set();
+  pr.a.forEach(a=>{used.add(norm(a[0]));a.slice(2).forEach(x=>used.add(norm(x)))});
+  const cand=pr.a.map(a=>{const s=new Set();[a[0],...a.slice(2)].forEach(n=>(F.get(norm(n))||[]).forEach(f=>{if(!used.has(f))s.add(f)}));return s}),cnt={};
+  cand.forEach(s=>s.forEach(f=>cnt[f]=(cnt[f]||0)+1));
+  pr.a.forEach((a,i)=>a.push(...[...cand[i]].filter(f=>cnt[f]===1)));return pr}
+const T=[ // tiers, low to high
+ {k:"spec",n:"Spectator Ion",p:10,c:"#9ec9ff",e:"🟦",d:"Common answer. It showed up, but didn't do much."},
+ {k:"hyper",n:"Hypervalent",p:15,c:"#b58cff",e:"🟪",d:"Technically counts, but you stretched the rules a bit."},
+ {k:"reag",n:"Reagent Grade",p:30,c:"#2ec4b6",e:"🟩",d:"A solid, uncommon answer."},
+ {k:"trace",n:"Trace Amount",p:60,c:"#ffd23f",e:"🟨",d:"Rare. Hardly anyone finds this one."},
+ {k:"noble",n:"Noble Find",p:85,c:"#ff7a3d",e:"🟧",d:"A deep cut. Almost nobody thinks of it."},
+ {k:"mole",n:"One in a Mole-illion",p:100,c:"#ff3d8b",e:"💎",d:"The single rarest answer on the list."}];
+const NONE={k:"none",n:"No Reaction",p:0,c:"#cfd8dc",e:"⬛"};
+const SECS=25,ROUNDS=7,MAXP=700;
+const $=id=>document.getElementById(id);
+const card=$("card");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nm=a=>a[0].replace(/^~/,"");
+
+const START=Date.UTC(2026,10,20);
+// Everyone switches to the next pour at 12:00 AM Central Time (America/Chicago)
+const ct=(()=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day)}catch(e){const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())}})();
+const dayNo=Math.max(1,Math.floor((ct-START)/864e5)+1);
+const dayDate=d=>new Date(START+(d-1)*864e5).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
+$("dayLbl").textContent="Daily pour #"+dayNo+" · "+dayDate(dayNo);
+
+/* ---------- sound (synthesized) ---------- */
+let AC=null,muted=false;
+try{muted=localStorage.getItem("mole-mute")==="1"}catch(e){}
+const ICON_ON='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#08161c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ffd23f"/><path d="M16 9q2 3 0 6M19 6q4 6 0 12"/></svg>';
+const ICON_OFF='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#08161c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#cfd8dc"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function setMuteIcon(){$("mute").innerHTML=muted?ICON_OFF:ICON_ON;$("mute").setAttribute("aria-label",muted?"Sound off":"Sound on")}
+setMuteIcon();
+$("mute").onclick=()=>{muted=!muted;try{localStorage.setItem("mole-mute",muted?"1":"0")}catch(e){}setMuteIcon();if(!muted){ac();blip(660,.08)}};
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,dur,{type="sine",vol=.18,at=0,to=null}={}){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const blip=(f,d)=>tone(f,d,{type:"triangle",vol:.15});
+const SFX={
+  tap:()=>tone(520,.09,{type:"triangle",to:880}),
+  miss:()=>{tone(220,.16,{type:"sawtooth",vol:.07,to:150});tone(160,.12,{type:"square",vol:.04,at:.05})},
+  tick:()=>tone(1250,.04,{type:"square",vol:.05}),
+  glug:()=>{for(let i=0;i<3;i++)tone(180+Math.random()*220,.11,{at:i*.04,vol:.16,to:420+Math.random()*200})},
+  none:()=>{tone(330,.28,{type:"sawtooth",vol:.08,to:220});tone(247,.45,{type:"sawtooth",vol:.08,at:.28,to:140})},
+  tier:i=>{const notes=[523,659,784,1047,1319,1568];const n=[1,1,2,3,4,6][i];for(let j=0;j<n;j++)tone(notes[j],.22,{type:"triangle",at:j*.09,vol:.16});
+    if(i===5){for(let j=0;j<8;j++)tone(2000+Math.random()*2400,.12,{at:.55+j*.06,vol:.06})}},
+  end:()=>{[523,659,784,1047,784,1047].forEach((f,j)=>tone(f,.3,{type:"triangle",at:j*.13,vol:.16}))}};
+
+/* ---------- daily pick ---------- */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- matching + autocorrect ---------- */
+const SUB={"₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9"};
+function norm(s){s=String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[₀-₉]/g,c=>SUB[c]).replace(/[⁰-⁹⁺⁻]/g,"").replace(/[’‘`]/g,"'").replace(/^~/,"");
+  s=s.replace(/\s+(of|for)\s+(effusion|diffusion|partial pressures?|mass action|combining volumes|motion|heat summation)$/,"").replace(/'s\b/g,"").replace(/^\s*(the|an?)\s+/,"")
+  ;if(/^\s*(rate (law|constant)|integrated rate law|acid rain)\s*$/.test(s))return s.replace(/[^a-z0-9]/g,""); // phrases where the last word matters
+  s=s.replace(/\b(acid|laws?|ions?|forces?|principle|equation|constant|degrees?|rule|cycle|effect|relationship|number)\s*$/,"").replace(/\b(acid|law)\b/g,"");
+  return s.replace(/[^a-z0-9]/g,"")}
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>4)return 9;const d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+// real chemistry words that are spelled right but are a different thing: never autocorrect these
+const REAL=new Set((EL.split(" ").filter((_,i)=>i%2).map(s=>s.toLowerCase()).join(" ")+" sulfide chloride bromide iodide fluoride oxide nitride phosphide hydride selenide carbide azide sulfate sulfite nitrate nitrite chlorate chlorite phosphate phosphite carbonate acetate cyanide cyanate hydroxide").split(" "));
+function match(pr,input){const n=norm(input);if(!n)return{k:-1};const strict=REAL.has(n);const forms=[n];if(n.length>4&&n.endsWith("s"))forms.push(n.slice(0,-1));if(n.length>5&&n.endsWith("es"))forms.push(n.slice(0,-2));
+  let best=-1,bs=9;
+  pr.a.forEach((ans,i)=>{const al=[ans[0],...ans.slice(2)].map(norm);
+    for(const a of al)for(const f of forms){if(f===a){if(bs>0){best=i;bs=0}continue}
+      if(strict||/\d/.test(a)||a.length<4)continue;
+      const tol=a.length<=5?1:a.length<=8?2:a.length<=12?3:4;let d=lev(f,a);
+      if(f.length>=5&&f.length<a.length&&f.length>=a.length*.6){if(a.startsWith(f))d=Math.min(d,.5);else if(f.length>=6){const dp=lev(f,a.slice(0,f.length));if(dp<=1)d=Math.min(d,dp+.5)}}
+      if(d<=tol&&d<bs){bs=d;best=i}}});
+  return{k:best,fixed:best>=0&&bs>0}}
+function moleIdx(pr){if(pr._m==null){let mi=-1,mp=1e9;pr.a.forEach((a,i)=>{if(a[0][0]!=="~"&&a[1]<=mp){mp=a[1];mi=i}});pr._m=mi}return pr._m}
+function tierOf(pr,k){if(k<0)return NONE;const a=pr.a[k];if(a[0][0]==="~")return T[1];
+  if(k===moleIdx(pr))return T[5];const pct=a[1];
+  if(pct<=1)return T[4];if(pct<=4)return T[3];if(pct<12)return T[2];return T[0]}
+
+/* ---------- pixel scene (canvas, 176x200 pixels) ---------- */
+const cv=$("cv"),X=cv.getContext("2d");
+const OL="#08161c",SKIN="#f0b088",HAIR="#c9a364",BEARD="#c98b4f",B2="#a86f38",COAT="#fffdf6",COAT2="#c9d6da";
+const R=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(x,y,w,h)};
+const FB=184,FT=74,PXP=(FB-FT)/MAXP; // flask bottom row, top fill row
+function rowB(y){if(y<70)return[107,122];const L=105-(y-70)*35/114,Rr=124+(y-70)*34/114;return[Math.ceil(L)+2,Math.floor(Rr)-2]}
+function line(x0,y0,x1,y1,c,t){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n),y=Math.round(y0+(y1-y0)*i/n);R(x-(t>>1),y-(t>>1),t,t,c)}}
+const GL={1:"010110010010111",2:"111001111100111",3:"111001111001111",4:"101101111001001",5:"111100111001111",6:"111100111101111",7:"111001001001001",L:"100100100100111"};
+function txt(s,x,y,c){for(const ch of s){const g=GL[ch];for(let i=0;i<15;i++)if(g[i]==="1")R(x+i%3,y+(i/3|0),1,1,c);x+=4}}
+const V={bands:[],mood:"idle",pour:false,stream:null,bub:[],spark:[],beak:"#9ec9ff"};
+for(let i=0;i<14;i++)V.bub.push({x:0,y:0,s:.15+Math.random()*.35,z:Math.random()<.3?2:1,dead:true});
+
+function drawBg(){R(0,0,176,200,"#0f4a5a");for(let x=0;x<176;x+=16)R(x,0,1,188,"#0c3e4c");for(let y=0;y<188;y+=16)R(0,y,176,1,"#0c3e4c");
+  R(7,7,46,30,OL);R(9,9,42,26,COAT);
+  const cell=(c,r,col)=>R(11+c*2,12+r*2,2,2,col);
+  for(let r=0;r<7;r++)for(let c=0;c<18;c++){if(r===0&&c>0&&c<17)continue;if(r<3&&c>1&&c<12)continue;
+    cell(c,r,c<2?"#ffd23f":c<12?"#b58cff":c<17?(c<15?"#ff7a3d":"#9ec9ff"):"#2ec4b6")}
+  for(let c=3;c<17;c++){cell(c,7.5,"#ff3d8b");cell(c,8.5,"#2ec4b6")}
+  R(0,187,176,2,OL);R(0,189,176,11,"#082a36");for(let x=4;x<176;x+=12)R(x,193,6,1,"#0b3644")}
+function drawLadder(){line(40,186,52,112,OL,3);line(76,186,64,112,OL,3);
+  for(const y of[172,158,144,130,118]){const t=(186-y)/74;R(Math.round(40+12*t),y,Math.round(36-24*t),2,OL)}
+  R(45,107,26,6,OL);R(46,108,24,4,"#ff7a3d")}
+function drawChem(){const m=V.mood;
+  R(50,104,7,3,OL);R(59,104,7,3,OL);R(52,96,3,8,"#2b3a55");R(61,96,3,8,"#2b3a55");
+  R(47,70,22,28,OL);R(48,71,20,26,COAT);R(57,74,1,23,COAT2);R(55,71,2,4,COAT2);R(59,71,2,4,COAT2);R(50,84,4,1,COAT2);
+  R(43,73,5,18,OL);R(44,74,3,16,COAT);R(43,90,5,4,OL);R(44,91,3,2,SKIN);
+  // head (Mr. Poci): ears, then a broad face
+  R(45,52,3,7,OL);R(46,53,2,5,SKIN);R(68,52,3,7,OL);R(68,53,2,5,SKIN);
+  R(48,45,20,24,OL);R(47,46,22,22,OL);R(49,46,18,22,SKIN);R(48,47,20,20,SKIN);
+  R(48,41,20,3,OL);R(47,43,22,5,OL);R(49,42,18,2,HAIR);R(48,44,20,4,HAIR);R(48,48,3,3,HAIR);R(65,48,3,3,HAIR);R(52,48,9,1,HAIR);R(55,42,6,1,"#e0bf7e");R(50,44,4,1,"#e0bf7e");
+  R(51,51,5,1,B2);R(60,51,5,1,B2);
+  if(m==="sad"){R(52,54,3,1,OL);R(61,54,3,1,OL)}
+  else if(m==="happy"){R(52,53,3,1,OL);R(51,54,1,1,OL);R(55,54,1,1,OL);R(61,53,3,1,OL);R(60,54,1,1,OL);R(64,54,1,1,OL)}
+  else{R(52,53,3,2,OL);R(52,53,1,1,"#fff");R(61,53,3,2,OL);R(61,53,1,1,"#fff")}
+  R(57,54,2,4,"#e3966e");R(56,57,4,1,"#d9845f");
+  R(50,57,3,1,"#f29a8a");R(63,57,3,1,"#f29a8a");
+  R(48,55,2,6,BEARD);R(66,55,2,6,BEARD);R(48,59,20,8,BEARD);R(49,67,18,2,BEARD);R(51,69,14,1,BEARD);R(53,70,10,1,OL);R(50,69,1,1,OL);R(65,69,1,1,OL);R(48,67,1,2,OL);R(67,67,1,2,OL);
+  R(50,63,1,1,B2);R(64,62,1,1,B2);R(57,67,1,1,B2);R(54,66,1,1,B2);R(61,65,1,1,B2);R(49,60,1,1,B2);R(66,60,1,1,B2);
+  if(m==="wow"){R(56,61,4,4,OL)}
+  else if(m==="sad"){R(55,62,6,1,OL);R(54,63,1,1,OL);R(61,63,1,1,OL)}
+  else if(m==="happy"){R(53,60,10,5,OL);R(54,60,8,2,"#fff");R(55,63,6,1,"#ff7a8a")}
+  else{R(53,60,10,3,OL);R(54,60,8,2,"#fff");R(53,60,1,1,BEARD);R(62,60,1,1,BEARD)}
+  if(!V.pour){line(68,75,79,60,OL,5);line(68,75,79,60,COAT,2);
+    R(81,43,15,1,OL);R(82,44,13,16,OL);R(83,44,11,15,"#d9f4f8");R(83,50,11,9,V.beak);R(84,46,3,1,OL);R(84,49,2,1,OL);R(84,52,3,1,OL);R(95,42,2,2,OL);
+    R(77,56,6,6,OL);R(78,57,4,4,SKIN)}
+  else{line(68,75,86,52,OL,5);line(68,75,86,52,COAT,2);
+    R(86,36,18,12,OL);R(87,37,16,10,"#d9f4f8");R(94,41,9,6,V.beak);R(103,37,1,10,"#d9f4f8");R(89,38,1,3,OL);R(92,38,1,2,OL);R(103,44,5,3,V.beak);R(103,47,5,1,OL);
+    R(84,48,6,6,OL);R(85,49,4,4,SKIN)}}
+function liquidTop(){let h=0;for(const b of V.bands)h+=b.p*PXP;return FB-Math.round(h)+1}
+function drawFlask(){
+  const top=liquidTop();
+  const edges=[];let acc=0;for(const b of V.bands){acc+=b.p*PXP;edges.push(Math.round(acc))}
+  for(let y=33;y<=FB;y++){const[l,r]=rowB(y);R(l-2,y,2,1,OL);R(r+1,y,2,1,OL);
+    let c="#2f6f7d";if(y>=top){const d=FB-y+1;let i=edges.findIndex(e=>d<=e);if(i<0)i=edges.length-1;c=V.bands[i].c}
+    R(l,y,r-l+1,1,c);if(y===top&&V.bands.length)R(l,y,r-l+1,1,"rgba(255,255,255,.55)")}
+  {const[l,r]=rowB(FB);R(l-2,FB+1,r-l+5,2,OL)}
+  for(let y=80;y<160;y+=1){const[l,r]=rowB(y);const x=r-6-Math.round((y-80)*.06);if(y%9<6)R(x,y,2,1,"rgba(255,255,255,.45)")}
+  for(let k=1;k<=7;k++){const y=Math.round(FB-k*100*PXP);const[,r]=rowB(y);R(r-3,y,4,1,OL);txt(String(k),r-12,y-2,OL);txt("L",r-8,y-2,OL)}
+  R(101,28,28,6,OL);R(102,29,26,3,COAT);
+  for(const b of V.bub){if(!V.bands.length)continue;if(b.dead||b.y<top+1){const yy=FB-Math.random()*6|0;const[l,r]=rowB(yy);b.x=l+2+Math.random()*(r-l-4);b.y=yy;b.dead=false}
+    b.y-=b.s;const[l,r]=rowB(b.y|0);if(b.x<l||b.x>r-1){b.dead=true;continue}R(b.x|0,b.y|0,b.z,b.z,"rgba(255,255,255,.8)")}
+  if(V.stream!=null){const y0=44;R(107,y0,5,Math.max(0,V.stream-y0),OL);R(108,y0,3,Math.max(0,V.stream-y0),V.beak)}}
+function drawFx(t){V.spark=V.spark.filter(s=>t-s.t<1200);for(const s of V.spark){const k=(t-s.t)/1200,a=Math.round(2+k*4);if(((t-s.t)/100|0)%2)continue;
+  R(s.x-a,s.y,2*a+1,1,"#ffd23f");R(s.x,s.y-a,1,2*a+1,"#ffd23f");R(s.x-1,s.y-1,3,3,"#fff")}}
+function frame(t){drawBg();drawFlask();drawLadder();drawChem();drawFx(t);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+function setMl(v){$("mlTxt").textContent=Math.round(v).toLocaleString()+" mL"}
+function face(m){V.mood=m}
+let pourBusy=0;
+function pour(tier,done){if(tier.p===0){face("sad");SFX.none();done&&done();return}
+  V.beak=tier.c;V.pour=true;face("wow");
+  const base=V.bands.slice();const t0=performance.now()+400,dur=900+tier.p*12;let lastG=0;const fromMl=base.reduce((s,b)=>s+b.p,0)*10;
+  cancelAnimationFrame(pourBusy);
+  const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/dur)),e=1-Math.pow(1-k,2);
+    if(t>=t0){V.bands=base.concat([{c:tier.c,p:tier.p*e}]);V.stream=liquidTop();setMl(fromMl+tier.p*10*e)}
+    if(k>0&&k<1&&t-lastG>140){SFX.glug();lastG=t}
+    if(k<1){pourBusy=requestAnimationFrame(step);return}
+    V.stream=null;V.pour=false;face(tier.p>=60?"happy":"idle");
+    if(tier.k==="mole"){const tp=liquidTop(),now=performance.now();for(let i=0;i<9;i++)V.spark.push({x:85+Math.random()*60|0,y:tp-12+Math.random()*30|0,t:now+i*90})}
+    done&&done()};
+  pourBusy=requestAnimationFrame(step)}
+function resetScene(){cancelAnimationFrame(pourBusy);V.bands=[];V.stream=null;V.pour=false;V.spark=[];V.beak="#9ec9ff";setMl(0);face("idle")}
+
+function rowsHTML(pr,mine){const list=pr.a.map((a,i)=>({a,i,t:tierOf(pr,i)})).sort((x,y)=>y.t.p-x.t.p||x.a[1]-y.a[1]);
+  return `<div class="rows">${list.map(({a,i,t})=>{const alt=a.slice(2).filter(s=>s.length>1).slice(0,4);
+    return `<div class="${i===mine?"me2":""}"><span class="sq" style="background:${t.c}"></span><span>${esc(nm(a))}${i===mine?" ← you":""}<small>${esc(t.n)} · est. ${a[1]}%${alt.length?" · also: "+alt.map(esc).join(", "):""}</small></span><b>+${t.p}</b></div>`}).join("")}</div>`}
+
+function scores(){try{return JSON.parse(localStorage.getItem("mole-scores")||"{}")}catch(e){return{}}}
+function saveScore(d,p){try{const s=scores();s[d]=Math.max(p,s[d]||0);localStorage.setItem("mole-scores",JSON.stringify(s))}catch(e){}}
+
+let S={res:[]};
+const total=()=>S.res.reduce((s,r)=>s+r.t.p,0);
+function pips(){return `<div class="pips">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<=S.i?"on":""}"></i>`).join("")}</div>`}
+function topbar(lbl){return `<div class="top">${pips()}<span>${lbl}</span><span class="ml">${(total()*10).toLocaleString()} mL</span></div>`}
+const mlStr=p=>(p*10).toLocaleString()+" mL";
+
+function start(){resetScene();S={res:[],phase:"home"};const best=scores()[dayNo];
+  card.innerHTML=`<h2 style="margin-top:0">Pour the rarest answers into the flask</h2>
+  <p>7 chemistry prompts a day. 25 seconds each, with unlimited guesses. The rarer your correct answer, the more our chemist pours. Close misspellings get an autocorrect suggestion that you can accept or change. Chemical formulas and symbols count too (like H2O).</p>
+  <div class="legend">${T.slice().reverse().map(t=>`<div><span class="sq" style="background:${t.c}"></span><span>${t.n}<small>${t.d}</small></span><b>+${t.p}</b></div>`).join("")}
+  <div><span class="sq" style="background:${NONE.c}"></span><span>No Reaction<small>Time ran out with no accepted answer. Nothing gets poured.</small></span><b>+0</b></div></div>
+  <div class="btns"><button class="btn" id="go">${best!=null?"Replay":"Play"} today's pour #${dayNo}</button><button class="btn alt" id="arc">Archive</button></div>
+  <p class="sub">${best!=null?`You poured ${mlStr(best)} today. `:""}A new pour unlocks every day at 12 AM Central Time.</p>`;
+  $("go").onclick=()=>{SFX.tap();begin(dayNo)};$("arc").onclick=()=>{SFX.tap();archive()}}
+
+function archive(){resetScene();S={res:[],phase:"archive"};const sc=scores();
+  const days=Array.from({length:dayNo},(_,i)=>dayNo-i).filter(d=>d>=1);
+  card.innerHTML=`<div class="top"><span>Archive</span><span class="ml">${days.length} pours</span></div>
+  <h2>Every daily pour so far</h2>
+  <p class="sub" style="margin-top:0">Each day has its own 7 prompts. Your best score on each is saved in this browser.</p>
+  <div class="arc">${days.map(d=>`<button class="arow" data-d="${d}"><b>#${d}</b><span>${esc(dayDate(d))}${d===dayNo?" · Today":""}${isRemix(d)?" · Remix":""}</span><em>${sc[d]!=null?mlStr(sc[d]):"Play"}</em></button>`).join("")}</div>
+  <div class="btns"><button class="btn alt" id="home">Home</button></div>`;
+  card.querySelectorAll(".arow").forEach(b=>b.onclick=()=>{SFX.tap();begin(+b.dataset.d)});
+  $("home").onclick=()=>{SFX.tap();start()};document.querySelector("h1").scrollIntoView({behavior:"smooth"})}
+
+function begin(d){resetScene();S={i:0,res:[],day:d,qs:dayPrompts(d),label:"#"+d};ask()}
+
+let raf=0,lastTick=0;
+function ask(){S.phase="q";face("idle");const pr=S.qs[S.i];
+  card.innerHTML=`${topbar("Pour #"+S.day+" · Prompt "+(S.i+1)+" of "+ROUNDS)}
+  <h2>${esc(pr.q)}</h2>
+  <div class="timer" id="tm"><div></div></div>
+  <form id="f" autocomplete="off"><input type="text" id="ans" placeholder="Type a rare answer…" aria-label="Your answer" autocapitalize="off" spellcheck="false"><button class="btn">Pour it</button></form>
+  <p class="sub" id="hint">Unlimited guesses until the timer runs out.</p>
+  <div class="misses" id="miss"></div>`;
+  const inp=$("ans");inp.focus();S.miss=[];S.sugg=null;
+  const shake=()=>{inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake")};
+  $("f").onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v){shake();return}
+    const m=S.sugg&&norm(v)===norm(S.sugg.s)?{k:S.sugg.k,fixed:true,from:S.sugg.from}:match(pr,v);
+    if(m.k>=0&&m.fixed&&!m.from){const s=nm(pr.a[m.k]);S.sugg={s,k:m.k,from:v};inp.value=s;inp.focus();inp.select();blip(880,.08);
+      $("hint").innerHTML=`Autocorrect: did you mean <b>${esc(s)}</b>? Press Pour it to use it, or type a different answer.`;return}
+    if(m.k>=0){submit(m.from||v,false,m);return}
+    SFX.miss();shake();face("sad");setTimeout(()=>S.phase==="q"&&face("idle"),700);
+    S.miss.push(v);$("hint").textContent="No reaction. Try another answer!";
+    $("miss").innerHTML=S.miss.map(x=>`<span class="chip"><s>${esc(x)}</s></span>`).join(" ");inp.value="";inp.focus()};
+  const end=performance.now()+SECS*1000,bar=$("tm");lastTick=6;
+  cancelAnimationFrame(raf);
+  const tick=t=>{const left=Math.max(0,end-t);bar.firstChild.style.width=(Math.ceil(left/SECS/10/4)*4)+"%";bar.classList.toggle("low",left<5000);
+    const s=Math.ceil(left/1000);if(s<lastTick&&s<=5&&s>0){lastTick=s;SFX.tick()}
+    if(left<=0){const v=inp.value.trim();submit(v,true,v?match(pr,v):{k:-1});return}raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick)}
+
+function submit(val,timeout,m){if(S.phase!=="q")return;cancelAnimationFrame(raf);S.phase="r";SFX.tap();
+  const pr=S.qs[S.i],t=tierOf(pr,m.k);
+  if(m.k<0&&!val&&S.miss.length)val=S.miss[S.miss.length-1];
+  S.res[S.i]={input:val.trim(),k:m.k,t,fixed:m.fixed};
+  const last=S.i===ROUNDS-1;
+  card.innerHTML=`${topbar("Pour #"+S.day+" · Prompt "+(S.i+1)+" of "+ROUNDS)}
+  <p style="margin:14px 0 4px;font-weight:600;color:var(--mute)">${esc(pr.q)}</p>
+  <div class="ans">${m.k>=0?esc(nm(pr.a[m.k])):val.trim()?`“${esc(val.trim())}”`:"No answer"}</div>
+  ${m.fixed?`<div class="fix">Autocorrected from <s>${esc(val.trim())}</s></div>`:""}
+  <div class="badge" style="background:${t.c}"><b>${t.k==="mole"?"One in a<br>Mole-illion!":esc(t.n)}</b><span>+${t.p}</span></div>
+  <p class="sub" style="margin-top:0">${t.k==="none"?"Time ran out before you found an accepted answer.":esc(t.d)}${S.miss.length&&t.p?` (found after ${S.miss.length} miss${S.miss.length>1?"es":""})`:""}</p>
+  <div class="btns"><button class="btn" id="nx" disabled>${last?"See results":"Next prompt"}</button></div>`;
+  setTimeout(()=>{if(t.p)SFX.tier(T.indexOf(t))},150);
+  const nx=$("nx");nx.onclick=next;
+  pour(t,()=>{nx.disabled=false;nx.focus()});
+  setTimeout(()=>{nx.disabled=false},t.p?600:0)}
+
+function next(){if(S.phase!=="r")return;SFX.tap();if(S.i<ROUNDS-1){S.i++;ask()}else finish()}
+
+function rank(p){return p>=600?"Nobel Laureate":p>=450?"Principal Investigator":p>=300?"Grad Student":p>=150?"Lab Tech":"First Day in Lab"}
+function finish(){S.phase="end";const t=total();SFX.end();saveScore(S.day,t);
+  const grid=S.res.map(r=>r.t.e).join("");
+  const share=`MOLE-ILLION #${S.day} 🧪\n${grid}\n${mlStr(t)} poured\nmoleillion.github.io`;
+  card.innerHTML=`${topbar("Pour #"+S.day+" · Results")}
+  <p style="margin:16px 0 0;font-weight:600;color:var(--mute)">Total poured</p>
+  <div class="big">${mlStr(t)}</div>
+  <p style="font-size:22px;font-weight:700;margin:0">${rank(t)} · ${t} / ${MAXP} points</p>
+  <p style="font-size:28px;letter-spacing:4px;margin:8px 0 0">${grid}</p>
+  <div class="btns"><button class="btn" id="cp">Copy result</button><button class="btn alt" id="arc">Archive</button><button class="btn alt" id="home">Home</button></div>
+  <p class="toast" id="toast"></p>
+  <h2 style="font-size:26px">Your prompts</h2>
+  <div class="res">${S.res.map((r,i)=>{const pr=S.qs[i],mi=moleIdx(pr);
+    return `<div><div class="q">${i+1}. ${esc(pr.q)}</div>
+    <div class="me"><span>You:</span> <b>${r.k>=0?esc(nm(pr.a[r.k])):`<s>${esc(r.input||"no answer")}</s>`}</b> <span class="chip"><span class="sq" style="background:${r.t.c}"></span>${esc(r.t.n)} +${r.t.p}</span></div>
+    <div class="best">One in a Mole-illion: <b>${esc(nm(pr.a[mi]))}</b></div>
+    <details><summary>All ${pr.a.length} accepted answers</summary>${rowsHTML(pr,r.k)}</details></div>`}).join("")}</div>
+  <p class="sub">Rarity is estimated for AP Chem students, not measured from live players.</p>`;
+  $("cp").onclick=async()=>{SFX.tap();try{await navigator.clipboard.writeText(share);$("toast").textContent="Copied! Paste it anywhere."}catch(e){$("toast").textContent=share.replace(/\n/g," · ")}};
+  $("arc").onclick=()=>{SFX.tap();archive()};$("home").onclick=()=>{SFX.tap();start()};
+  document.querySelector("h1").scrollIntoView({behavior:"smooth"})}
+
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&S.phase==="r"&&$("nx")&&!$("nx").disabled&&document.activeElement!==$("nx")){e.preventDefault();next()}});
+start();
+}
+</script>
 </body>
 </html>
