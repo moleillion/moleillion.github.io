@@ -86,7 +86,23 @@ summary{cursor:pointer;font-weight:600;color:#1a7f76}
 .arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 14px;border:4px solid var(--ol);background:#fff;color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ol)}
 .arow:hover{background:#fff3b0}
 .arow b{font-size:20px}.arow em{font-style:normal;font-weight:700;color:#1a7f76}
-@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.scene{position:relative;top:0}.scene canvas{max-height:48vh}}
+.lb{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0 6px}
+.lb section{border:4px solid var(--ol);background:#fff;padding:10px 12px}
+.lb h3{margin:0 0 6px;font-size:19px}
+.lb ol{margin:0;padding-left:26px;font-size:16px}
+.lb li{padding:2px 0}.lb li.you{background:#fff3b0;font-weight:700}
+.lb li span{float:right;color:var(--mute)}
+.lb .empty{color:var(--mute);font-size:15px;margin:0}
+.who{font-size:15px;color:var(--mute);margin-top:10px}
+.link{background:none;border:0;padding:0;color:#1a7f76;text-decoration:underline;cursor:pointer;font:inherit}
+.dyk{border:4px solid var(--ol);background:#e8f8f6;padding:10px 12px;margin:4px 0 12px;font-size:16px}
+.rep{margin-top:8px;border:3px solid var(--ol);background:#ffe3ee;font-weight:700;padding:4px 10px;cursor:pointer;font-size:15px}
+.repbox{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.repbox input{flex:1 1 160px;height:44px;border:3px solid var(--ol);padding:0 10px;font-size:17px}
+.repbox .btn{height:44px;font-size:17px;padding:0 14px}
+.repbox small{flex-basis:100%;font-weight:600;color:#1a8f84}
+.err{color:#c0392b;font-weight:600;min-height:22px;margin-top:8px}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}.scene{position:relative;top:0}.scene canvas{max-height:30vh}.card{order:-1}header{padding-top:10px}.tag{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -103,7 +119,8 @@ summary{cursor:pointer;font-weight:600;color:#1a7f76}
 <script>
 {
 const P=MOLE_P,NEW=MOLE_NEW,EXTRA=MOLE_EXTRA;
-const parseP=s=>{const i=s.indexOf("|");return{q:s.slice(0,i),a:s.slice(i+1).split(";").map(e=>{const[n,p,al]=e.split(":");return[n,+p,...(al?al.split(","):[])]})}};
+// "Prompt|answers" or "Prompt|answers|Did-you-know fact" (one prompt a day gets a fact)
+const parseP=s=>{const[q,ans,fact]=s.split("|");return{q,fact:(fact||"").trim(),a:ans.split(";").map(e=>{const[n,p,al]=e.split(":");return[n,+p,...(al?al.split(","):[])]})}};
 const NEWP=NEW.map(parseP);
 // Day 1 = Nov 20, 2026. Days 1-25: one original prompt + 6 new ones each, never repeated. Day 26+: EXTRA sets, or a remix if none was added.
 const isRemix=d=>d>25&&!EXTRA[d-26];
@@ -139,6 +156,32 @@ const $=id=>document.getElementById(id);
 const card=$("card");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nm=a=>a[0].replace(/^~/,"");
+
+/* ---------- class leaderboard + suggestions (Google Sheet backend) ---------- */
+const API="__API_URL__";
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let PID=ls("mole-pid");if(!PID){PID=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);ls("mole-pid",PID)}
+let NAME=ls("mole-name")||"";
+function fixName(n){const m=String(n||"").replace(/\s+/g," ").trim().match(/^([A-Za-z][A-Za-z'-]{0,19}) ([A-Za-z])\.?$/);return m?m[1][0].toUpperCase()+m[1].slice(1)+" "+m[2].toUpperCase()+".":""}
+const online=()=>API.startsWith("https://");
+async function apiPost(body){if(!online())return null;try{const r=await fetch(API,{method:"POST",body:JSON.stringify(body)});return await r.json()}catch(e){return null}}
+async function apiGet(q){if(!online())return null;try{const r=await fetch(API+"?"+new URLSearchParams(q));return await r.json()}catch(e){return null}}
+function lbList(list,title,empty){return `<section><h3>${title}</h3>${list&&list.length?`<ol>${list.map(x=>`<li class="${x.name===NAME?"you":""}">${esc(x.name)}<span>${mlStr(x.score)}</span></li>`).join("")}</ol>`:`<p class="empty">${empty}</p>`}</section>`}
+async function loadBoard(el,day){if(!el)return;if(!online()){el.innerHTML="";return}
+  el.innerHTML=`<p class="empty">Loading the class leaderboard…</p>`;const d=await apiGet({action:"board",day});
+  if(!d||!d.ok){el.innerHTML=`<p class="empty">The leaderboard couldn't load right now.</p>`;return}
+  el.innerHTML=lbList(d.today,"Today's top pours #"+day,"No scores yet today. Be the first!")+lbList(d.alltime,"All-time top chemists","No scores yet.")}
+async function loadMine(el){if(!el||!online())return;const d=await apiGet({action:"mine",pid:PID});if(!d||!d.ok||!d.reports.length)return;
+  const lab={approved:"✅ Approved",rejected:"❌ Not added",pending:"⏳ Waiting for review"};
+  el.innerHTML=`<details><summary>Your "This should count!" suggestions</summary><div class="rows">${d.reports.slice().reverse().map(r=>`<div><span></span><span>“${esc(r.answer)}” for ${esc(r.prompt)}<small>${lab[r.status]||esc(r.status)}${r.note?" · "+esc(r.note):""}</small></span><b></b></div>`).join("")}</div></details>`}
+function askName(then){S={res:[],phase:"name"};
+  card.innerHTML=`<h2 style="margin-top:0">Join the class leaderboard</h2>
+  <p>Enter your <b>first name, last initial</b> (like <b>Alex R.</b>). You only do this once on this device.</p>
+  <form id="nf" autocomplete="off"><input type="text" id="nm" placeholder="First name, last initial" aria-label="First name, last initial" maxlength="24" value="${esc(NAME)}"><button class="btn">Save</button></form>
+  <p class="err" id="ne"></p>`;
+  const inp=$("nm");inp.focus();
+  $("nf").onsubmit=e=>{e.preventDefault();const n=fixName(inp.value);if(!n){$("ne").textContent="Type your first name, a space, and your last initial, like Alex R.";return}
+    NAME=n;ls("mole-name",n);SFX.tap();then()}}
 
 const START=Date.UTC(2026,10,20);
 // Everyone switches to the next pour at 12:00 AM Central Time (America/Chicago)
@@ -302,8 +345,12 @@ function start(){resetScene();S={res:[],phase:"home"};const best=scores()[dayNo]
   <div class="legend">${T.slice().reverse().map(t=>`<div><span class="sq" style="background:${t.c}"></span><span>${t.n}<small>${t.d}</small></span><b>+${t.p}</b></div>`).join("")}
   <div><span class="sq" style="background:${NONE.c}"></span><span>No Reaction<small>Time ran out with no accepted answer. Nothing gets poured.</small></span><b>+0</b></div></div>
   <div class="btns"><button class="btn" id="go">${best!=null?"Replay":"Play"} today's pour #${dayNo}</button><button class="btn alt" id="arc">Archive</button></div>
-  <p class="sub">${best!=null?`You poured ${mlStr(best)} today. `:""}A new pour unlocks every day at 12 AM Central Time.</p>`;
-  $("go").onclick=()=>{SFX.tap();begin(dayNo)};$("arc").onclick=()=>{SFX.tap();archive()}}
+  <p class="sub">${best!=null?`You poured ${mlStr(best)} today. `:""}A new pour unlocks every day at 12 AM Central Time. Only your first pour each day counts for the leaderboard.</p>
+  ${NAME?`<p class="who">Playing as <b>${esc(NAME)}</b> · <button class="link" id="chg">change name</button></p>`:""}
+  <div class="lb" id="lb"></div><div id="mine"></div>`;
+  $("go").onclick=()=>{SFX.tap();NAME?begin(dayNo):askName(()=>begin(dayNo))};$("arc").onclick=()=>{SFX.tap();archive()};
+  if($("chg"))$("chg").onclick=()=>askName(start);
+  loadBoard($("lb"),dayNo);loadMine($("mine"))}
 
 function archive(){resetScene();S={res:[],phase:"archive"};const sc=scores();
   const days=Array.from({length:dayNo},(_,i)=>dayNo-i).filter(d=>d>=1);
@@ -353,6 +400,7 @@ function submit(val,timeout,m){if(S.phase!=="q")return;cancelAnimationFrame(raf)
   ${m.fixed?`<div class="fix">Autocorrected from <s>${esc(val.trim())}</s></div>`:""}
   <div class="badge" style="background:${t.c}"><b>${t.k==="mole"?"One in a<br>Mole-illion!":esc(t.n)}</b><span>+${t.p}</span></div>
   <p class="sub" style="margin-top:0">${t.k==="none"?"Time ran out before you found an accepted answer.":esc(t.d)}${S.miss.length&&t.p?` (found after ${S.miss.length} miss${S.miss.length>1?"es":""})`:""}</p>
+  ${pr.fact?`<div class="dyk"><b>💡 Did you know?</b> ${esc(pr.fact)}</div>`:""}
   <div class="btns"><button class="btn" id="nx" disabled>${last?"See results":"Next prompt"}</button></div>`;
   setTimeout(()=>{if(t.p)SFX.tier(T.indexOf(t))},150);
   const nx=$("nx");nx.onclick=next;
@@ -363,6 +411,8 @@ function next(){if(S.phase!=="r")return;SFX.tap();if(S.i<ROUNDS-1){S.i++;ask()}e
 
 function rank(p){return p>=600?"Nobel Laureate":p>=450?"Principal Investigator":p>=300?"Grad Student":p>=150?"Lab Tech":"First Day in Lab"}
 function finish(){S.phase="end";const t=total();SFX.end();saveScore(S.day,t);
+  const counts=S.day===dayNo&&NAME&&online()&&!ls("mole-sub-"+dayNo);
+  if(counts)ls("mole-sub-"+dayNo,"1");
   const grid=S.res.map(r=>r.t.e).join("");
   const share=`MOLE-ILLION #${S.day} 🧪\n${grid}\n${mlStr(t)} poured\nmoleillion.github.io`;
   card.innerHTML=`${topbar("Pour #"+S.day+" · Results")}
@@ -372,15 +422,25 @@ function finish(){S.phase="end";const t=total();SFX.end();saveScore(S.day,t);
   <p style="font-size:28px;letter-spacing:4px;margin:8px 0 0">${grid}</p>
   <div class="btns"><button class="btn" id="cp">Copy result</button><button class="btn alt" id="arc">Archive</button><button class="btn alt" id="home">Home</button></div>
   <p class="toast" id="toast"></p>
+  <p class="sub">${counts?"Your score was added to the class leaderboard.":S.day===dayNo&&NAME&&online()?"Replays don't change the leaderboard. Only your first pour today counts.":S.day!==dayNo?"Archive pours don't count for the leaderboard.":""}</p>
+  <div class="lb" id="lb"></div>
   <h2 style="font-size:26px">Your prompts</h2>
   <div class="res">${S.res.map((r,i)=>{const pr=S.qs[i],mi=moleIdx(pr);
     return `<div><div class="q">${i+1}. ${esc(pr.q)}</div>
     <div class="me"><span>You:</span> <b>${r.k>=0?esc(nm(pr.a[r.k])):`<s>${esc(r.input||"no answer")}</s>`}</b> <span class="chip"><span class="sq" style="background:${r.t.c}"></span>${esc(r.t.n)} +${r.t.p}</span></div>
     <div class="best">One in a Mole-illion: <b>${esc(nm(pr.a[mi]))}</b></div>
-    <details><summary>All ${pr.a.length} accepted answers</summary>${rowsHTML(pr,r.k)}</details></div>`}).join("")}</div>
+    ${pr.fact?`<div class="dyk"><b>💡 Did you know?</b> ${esc(pr.fact)}</div>`:""}
+    <details><summary>All ${pr.a.length} accepted answers</summary>${rowsHTML(pr,r.k)}</details>
+    ${online()?`<button class="rep" data-i="${i}">This should count!</button><div class="repbox" id="rb${i}" hidden><input type="text" maxlength="80" placeholder="What answer should count?" aria-label="Answer that should count" value="${r.k<0?esc(r.input):""}"><button class="btn">Send</button><small></small></div>`:""}</div>`}).join("")}</div>
   <p class="sub">Rarity is estimated for AP Chem students, not measured from live players.</p>`;
   $("cp").onclick=async()=>{SFX.tap();try{await navigator.clipboard.writeText(share);$("toast").textContent="Copied! Paste it anywhere."}catch(e){$("toast").textContent=share.replace(/\n/g," · ")}};
   $("arc").onclick=()=>{SFX.tap();archive()};$("home").onclick=()=>{SFX.tap();start()};
+  card.querySelectorAll(".rep").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,box=$("rb"+i);box.hidden=!box.hidden;if(!box.hidden)box.querySelector("input").focus();
+    box.querySelector(".btn").onclick=async()=>{const inp=box.querySelector("input"),msg=box.querySelector("small"),v=inp.value.trim();if(!v){inp.focus();return}
+      const send=async()=>{msg.textContent="Sending…";const d=await apiPost({action:"report",pid:PID,name:NAME,day:S.day,prompt:S.qs[i].q,answer:v});
+        msg.textContent=d&&d.ok?"Sent! It will be reviewed soon. Check the home screen later to see if it was added.":"That didn't send. Try again in a minute."};
+      if(!NAME){askName(()=>{start()});return}send()}});
+  if(counts){const sc=t;apiPost({action:"score",pid:PID,name:NAME,day:S.day,score:sc}).then(()=>loadBoard($("lb"),S.day))}else loadBoard($("lb"),dayNo);
   document.querySelector("h1").scrollIntoView({behavior:"smooth"})}
 
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&S.phase==="r"&&$("nx")&&!$("nx").disabled&&document.activeElement!==$("nx")){e.preventDefault();next()}});
